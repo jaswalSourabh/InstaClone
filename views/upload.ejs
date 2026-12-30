@@ -8,6 +8,7 @@
     <div class="flex flex-col items-center gap-2 mt-20">
       <div class="image w-[25vw] h-[25vw] rounded-full border-2 border-zinc-800 flex items-center justify-center">
         <i class="text-5xl font-light ri-image-line"></i>
+        <img id="preview" class="hidden w-full h-full object-cover bg-red" src="" alt="Preview">
       </div>
       <button id="selectpic" class="text-blue-500 capitalize">select picture</button>
     </div>
@@ -24,10 +25,27 @@
     </form>
   </div>
 
+  
   <script>
     document.querySelector("#selectpic")
     .addEventListener("click", function(){
         document.querySelector("#uploadform #imageinp").click();
+    });
+    document.querySelector("#imageinp")
+    .addEventListener("change", function() {
+
+        const file = this.files[0];
+
+        if (file) {
+            const preview = document.querySelector("#preview");
+
+            preview.src = URL.createObjectURL(file);
+
+            preview.classList.remove("hidden");
+
+            document.querySelector(".image i").classList.add("hidden");
+        }
+
     });
 
     document.querySelector(".post")

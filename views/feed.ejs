@@ -13,7 +13,7 @@
           <div
             class="gradient w-[18vw] h-[18vw] bg-sky-100 rounded-full bg-gradient-to-r from-purple-700 to-orange-500 flex items-center justify-center">
             <div class="inner w-[92%] h-[92%] rounded-full overflow-hidden">
-              <img class="w-full h-full object-cover" src="/images/uploads/<%= user.picture %>" alt="">
+              <img  class="w-full h-full object-cover" src="/images/uploads/<%= user.picture %>" alt="">
             </div>
           </div>
         </div>
@@ -51,12 +51,18 @@
           </div>
           <div class="options w-full px-4 flex justify-between items-center text-[1.4rem]">
             <div class="flex gap-3 mt-2">
-              <% if(post.like.indexOf(user._id)===-1){ %>
-                <i class="heart ri-heart-3-line"></i>
-                <% } else { %>
-                  <i class="heart ri-heart-3-fill text-red-500"></i>
-                  <% } %>
-                    <i class="ri-chat-3-line"></i>
+                    <a href ="/like/<%= post.id %>">
+                      <% if(post.like.indexOf(user._id)===-1){ %>
+                      <i class="heart ri-heart-3-line"></i>
+                      <% } else { %>
+                        <i class="heart ri-heart-3-fill text-red-500"></i>
+                        <% } %>
+                    </a>
+
+                    <a href="/comment-page/<%= post.id %>">
+                        <i class="ri-chat-3-line"></i> 
+                    </a>
+  
                     <i class="ri-share-circle-line"></i>
             </div>
             <% if(user.saved.indexOf(post.id)===-1){ %>
@@ -67,6 +73,9 @@
           </div>
           <h3 class="likeval px-4 mt-2 text-sm leading-none tracking-tight">
             <%= post.like.length %> likes
+          </h3>
+          <h3 class="commentval px-4 mt-2 text-sm leading-none tracking-tight">
+            <%= post.comments.length %> comment
           </h3>
           <h2 class="text-white font-light text-sm mt-2">
             <span class="font-semibold pl-4 pr-2">

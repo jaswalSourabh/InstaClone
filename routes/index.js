@@ -9,7 +9,7 @@ passport.use(new localStrategy(userModel.authenticate()));
 const upload = require("./multer");
 const utils = require("../utils/utils");
 
-
+ 
 // GET
 router.get("/", function (req, res) {
   res.render("index", { footer: false });
@@ -18,6 +18,7 @@ router.get("/", function (req, res) {
 router.get("/login", function (req, res) {
   res.render("login", { footer: false });
 });
+
 
 router.get("/like/:postid", async function (req, res) {
   const post = await postModel.findOne({ _id: req.params.postid });
@@ -28,7 +29,9 @@ router.get("/like/:postid", async function (req, res) {
     post.like.splice(post.like.indexOf(user._id), 1);
   }
   await post.save();
-  res.json(post);
+  res.redirect('/feed')
+  // console.log(post)
+  // res.json(post);
 });
 
 router.get("/feed", isLoggedIn, async function (req, res) {
@@ -69,6 +72,8 @@ router.get("/profile", isLoggedIn, async function (req, res) {
   res.render("profile", { footer: true, user });
 });
 
+
+// kisi user ki hamne profile  kholii to kaya hoga uska code 
 router.get("/profile/:user", isLoggedIn, async function (req, res) {
   let user = await userModel.findOne({ username: req.session.passport.user });
 
@@ -83,6 +88,7 @@ router.get("/profile/:user", isLoggedIn, async function (req, res) {
   res.render("userprofile", { footer: true, userprofile, user });
 });
 
+//  kisi user kae follow button ko hamne dabya 
 router.get("/follow/:userid", isLoggedIn, async function (req, res) {
   let followKarneWaala = await userModel.findOne({
     username: req.session.passport.user,
@@ -107,10 +113,12 @@ router.get("/follow/:userid", isLoggedIn, async function (req, res) {
   res.redirect("back");
 });
 
+// search page render hoga 
 router.get("/search", isLoggedIn, async function (req, res) {
   let user = await userModel.findOne({ username: req.session.passport.user });
   res.render("search", { footer: true, user });
 });
+
 
 router.get("/save/:postid", isLoggedIn, async function (req, res) {
   let user = await userModel.findOne({ username: req.session.passport.user });
@@ -125,6 +133,8 @@ router.get("/save/:postid", isLoggedIn, async function (req, res) {
   res.json(user);
 });
 
+
+// ye jab ham search pae dabaye to frontend sae backend par req url
 router.get("/search/:user", isLoggedIn, async function (req, res) {
   const searchTerm = `^${req.params.user}`;
   const regex = new RegExp(searchTerm);
@@ -134,15 +144,19 @@ router.get("/search/:user", isLoggedIn, async function (req, res) {
   res.json(users);
 });
 
+
+
 router.get("/edit", isLoggedIn, async function (req, res) {
   const user = await userModel.findOne({ username: req.session.passport.user });
   res.render("edit", { footer: true, user });
 });
 
+
 router.get("/upload", isLoggedIn, async function (req, res) {
   let user = await userModel.findOne({ username: req.session.passport.user });
   res.render("upload", { footer: true, user });
 });
+    
 
 router.post("/update", isLoggedIn, async function (req, res) {
   const user = await userModel.findOneAndUpdate(
@@ -210,6 +224,7 @@ router.post("/register", function (req, res) {
     name: req.body.name,
   });
 
+
   userModel.register(user, req.body.password).then(function (registereduser) {
     passport.authenticate("local")(req, res, function () {
       res.redirect("/profile");
@@ -235,6 +250,34 @@ router.get("/logout", function (req, res) {
   });
 });
 
+
+router.get('/comment-page/:postid', isLoggedIn, async function(req,res){
+  
+  const post = await postModel.findOne({_id:req.params.postid}).populate('user comments.user');
+  const user = await userModel.findOne({ username: req.session.passport.user });
+
+  res.render('comment',{post, user, footer:true});
+});
+
+
+router.post('/comment/:postid',isLoggedIn,async function(req,res){
+  user = await userModel.findOne({username:req.session.passport.user});
+  post = await postModel.findOne({_id:req.params.postid});
+  post.comments.push(
+    {
+      user : user._id,
+      text : req.body.comment
+    }
+  )
+
+  await post.save()
+
+  res.render('comment',{post,footer:true,user});
+
+});
+
+
+
 function isLoggedIn(req, res, next) {
   if (req.isAuthenticated()) {
     return next();
@@ -242,5 +285,9 @@ function isLoggedIn(req, res, next) {
     res.redirect("/login");
   }
 }
+
+
+
+
 
 module.exports = router;

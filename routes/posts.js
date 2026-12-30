@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const { stringify } = require('uuid');
 
 const postSchema = mongoose.Schema({
   user: {
@@ -10,10 +11,18 @@ const postSchema = mongoose.Schema({
     type: mongoose.Schema.Types.ObjectId,
     ref: "user"
   }],
-  comments: {
-    type: Array,
-    default: []
-  },
+  comments: [
+    {
+      user: {
+          type: mongoose.Schema.Types.ObjectId,
+          ref: "user"
+      },
+      text: {
+          type: String
+      }
+    }
+  ],
+
   date: {
     type: Date,
     default: Date.now
