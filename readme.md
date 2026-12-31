@@ -1,1 +1,1 @@
-HQ instagram clone
+My new Insatclone project
